@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VOLUM — Тест корпоративной культуры</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Raleway', sans-serif;
+      background: linear-gradient(180deg, #BED3E4 0%, #F5F5F5 38%, #DFE7EE 100%);
+      color: #111;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 30px 20px 60px; }
+
+    .logo { margin-bottom: 25px; }
+    .logo svg { max-width: 100%; height: auto; display: block; }
+
+    h1 { font-size: 36px; font-weight: 600; margin-bottom: 15px; }
+
+    .subtitle { font-size: 16px; font-weight: 400; margin-bottom: 30px; color: #333; line-height: 1.6; }
+
+    button {
+      width: 100%; padding: 16px; border-radius: 18px;
+      border: 1px solid #000; background: transparent; color: #000;
+      font-family: 'Raleway', sans-serif; font-weight: 600; font-size: 18px;
+      cursor: pointer; transition: 0.1s;
+    }
+    button:active { background: #000 !important; color: #fff !important; transform: scale(0.98); }
+    button:hover { background: #000; color: #fff; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled:hover { background: transparent; color: #000; }
+
+    .quiz { display: none; }
+    .question-card {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 24px; border-radius: 24px; margin-bottom: 20px;
+    }
+    .question-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; line-height: 1.4; }
+
+    .answer {
+      padding: 14px; border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 14px; margin-bottom: 10px; cursor: pointer;
+      transition: 0.2s; font-size: 16px; line-height: 1.4;
+    }
+    .answer:active, .answer:hover, .answer.active { background: #000; color: #fff; }
+    .answer:active { transform: scale(0.98); }
+
+    .progress { font-size: 14px; margin-bottom: 15px; }
+
+    .result { display: none; }
+    .result-card {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 24px; padding: 24px;
+    }
+    .result-title { font-size: 26px; font-weight: 600; margin-bottom: 15px; }
+    .block-title { font-weight: 600; margin-top: 15px; margin-bottom: 5px; font-size: 18px; }
+    .plain-text { white-space: pre-line; line-height: 1.5; }
+
+    .cta { margin-top: 25px; padding: 20px; border: 1px solid #000; border-radius: 20px; }
+
+    .test-credit {
+      font-family: 'Raleway', sans-serif; font-size: 11px; font-style: italic;
+      font-weight: 400; color: #555; margin-top: 20px; text-align: left; line-height: 1.4;
+    }
+
+    .error-message {
+      font-family: 'Raleway', sans-serif; font-size: 14px; color: #d32f2f;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid #d32f2f;
+      border-radius: 12px; padding: 10px 16px; margin-top: 12px;
+      text-align: center; animation: fadeIn 0.3s ease;
+    }
+
+    /* === Розыгрыш === */
+    .giveaway-trigger { margin-top: 25px; }
+
+    .giveaway { display: none; margin-top: 25px; }
+
+    .giveaway-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #000;
+      border-radius: 24px;
+      padding: 24px;
+    }
+
+    .giveaway-card h2 {
+      font-size: 24px; font-weight: 600; margin-bottom: 12px;
+    }
+
+    .giveaway-terms {
+      font-size: 15px; line-height: 1.6; color: #222;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 13px; font-weight: 600;
+      margin-bottom: 6px; color: #333;
+    }
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"] {
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.25); background: #fff;
+      font-family: 'Raleway', sans-serif; font-size: 16px; color: #111;
+      transition: 0.15s;
+    }
+    .field input:focus {
+      outline: none; border-color: #000; box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    }
+
+    /* Согласие: серый тонкий шрифт */
+    .consent {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin: 18px 0; font-size: 12px; font-weight: 400;
+      line-height: 1.5; color: #666;
+    }
+    .consent input[type="checkbox"] {
+      margin-top: 2px; flex-shrink: 0;
+      width: 16px; height: 16px; accent-color: #000;
+    }
+    .consent a { color: #666; text-decoration: underline; }
+
+    .manager-note {
+      font-size: 13px; color: #555; line-height: 1.5;
+      margin-top: 16px; font-style: italic;
+    }
+
+    .giveaway-success {
+      display: none; text-align: center; padding: 10px 0;
+    }
+    .giveaway-success h3 { font-size: 22px; margin-bottom: 12px; }
+    .giveaway-success p { font-size: 15px; line-height: 1.6; color: #222; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="logo">
+    <svg width="74" height="19" viewBox="0 0 74 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9.14889 5.01659C9.52252 5.15007 9.85576 5.33175 10.1486 5.56163C10.4011 5.76184 10.6333 6.01397 10.8454 6.31801C11.0574 6.61463 11.1635 6.97799 11.1635 7.40809C11.1635 7.83077 11.0574 8.22379 10.8454 8.58715C10.6434 8.95051 10.3607 9.26196 9.99713 9.5215C9.6437 9.78105 9.20443 9.98868 8.67933 10.1444C8.16433 10.2927 7.59883 10.3669 6.98285 10.3669H0V0.111233H6.51328C7.12927 0.111233 7.69476 0.185388 8.20977 0.333698C8.73487 0.474592 9.17414 0.674811 9.52757 0.934353C9.8911 1.1939 10.1739 1.49793 10.3758 1.84646C10.5879 2.19499 10.6939 2.56576 10.6939 2.95879C10.6939 3.33698 10.6131 3.65213 10.4515 3.90426C10.29 4.15639 10.1133 4.36773 9.9214 4.53829C9.69924 4.72367 9.44174 4.88311 9.14889 5.01659ZM2.78708 1.82421V4.32695H6.19519C6.66981 4.32695 7.07373 4.2083 7.40697 3.971C7.74021 3.72629 7.90682 3.42967 7.90682 3.08114C7.90682 2.73261 7.74021 2.43599 7.40697 2.19128C7.08383 1.94657 6.6799 1.82421 6.19519 1.82421H2.78708ZM6.66476 8.65389C7.13937 8.65389 7.54329 8.52783 7.87653 8.2757C8.20977 8.01616 8.37639 7.68988 8.37639 7.29685C8.37639 6.94832 8.20977 6.6517 7.87653 6.40699C7.54329 6.16228 7.13937 6.03993 6.66476 6.03993H2.78708V8.65389H6.66476Z" fill="#1C1C1C"/>
+      <path d="M22.336 5.23905C22.336 4.74963 22.2249 4.3047 22.0028 3.90426C21.7907 3.50382 21.508 3.1553 21.1545 2.85868C20.8011 2.56206 20.3871 2.33588 19.9125 2.18016C19.4379 2.01702 18.9532 1.93545 18.4583 1.93545C17.9635 1.93545 17.4788 2.01702 17.0042 2.18016C16.5296 2.33588 16.1156 2.56206 15.7621 2.85868C15.4087 3.1553 15.1209 3.50753 14.8988 3.91538C14.6867 4.31582 14.5807 4.75704 14.5807 5.23905C14.5807 5.72848 14.6867 6.17341 14.8988 6.57384C15.1209 6.97428 15.4087 7.32281 15.7621 7.61943C16.1156 7.91605 16.5296 8.14593 17.0042 8.30907C17.4788 8.46479 17.9635 8.54266 18.4583 8.54266C18.9532 8.54266 19.4379 8.46479 19.9125 8.30907C20.3871 8.14593 20.8011 7.91605 21.1545 7.61943C21.508 7.32281 21.7907 6.97428 22.0028 6.57384C22.2249 6.17341 22.336 5.72848 22.336 5.23905ZM25.1231 5.23905C25.1231 6.01026 24.9514 6.71844 24.6081 7.36359C24.2749 8.00133 23.8002 8.55378 23.1843 9.02096C22.5784 9.48072 21.8715 9.84037 21.0637 10.0999C20.2558 10.352 19.3874 10.4781 18.4583 10.4781C17.5293 10.4781 16.6609 10.352 15.853 10.0999C15.0452 9.84037 14.3333 9.48072 13.7173 9.02096C13.1114 8.55378 12.6368 8.00133 12.2934 7.36359C11.9602 6.72586 11.7936 6.01768 11.7936 5.23905C11.7936 4.46784 11.9602 3.76337 12.2934 3.12563C12.6368 2.4879 13.1114 1.93915 13.7173 1.47939C14.3333 1.01222 15.0452 0.648856 15.853 0.389314C16.6609 0.129771 17.5293 0 18.4583 0C19.3874 0 20.2558 0.129771 21.0637 0.389314C21.8715 0.648856 22.5784 1.01222 23.1843 1.47939C23.8002 1.93915 24.2749 2.4879 24.6081 3.12563C24.9514 3.76337 25.1231 4.46784 25.1231 5.23905Z" fill="#1C1C1C"/>
+      <path d="M37.7043 0.111233V10.3669H34.9021V2.04668H30.2519L29.7824 6.95203C29.6814 8.09402 29.2371 8.96905 28.4494 9.57712C27.6719 10.1778 26.6166 10.4781 25.2837 10.4781C25.1625 10.4781 25.0514 10.4744 24.9504 10.467C24.8494 10.4596 24.7434 10.4484 24.6323 10.4336C24.5314 10.4188 24.4405 10.3965 24.3597 10.3669V8.65389H24.6626C26.0865 8.65389 26.864 8.0866 26.9953 6.95203L27.7678 0.111233H37.7043Z" fill="#1C1C1C"/>
+      <path d="M51.1944 0C52.0427 0 52.8556 0.129771 53.6331 0.389314C54.4107 0.648856 55.0872 1.01222 55.6628 1.47939C56.2485 1.93915 56.708 2.4879 57.0412 3.12563C57.3846 3.76337 57.5562 4.46784 57.5562 5.23905C57.5562 6.01026 57.3846 6.71844 57.0412 7.36359C56.708 8.00133 56.2485 8.55378 55.6628 9.02096C55.0872 9.48072 54.4107 9.84037 53.6331 10.0999C52.8556 10.352 52.0427 10.4781 51.1944 10.4781C50.3866 10.4781 49.6242 10.3743 48.9072 10.1667C48.2003 9.9516 47.5793 9.65498 47.0441 9.27679C46.5089 8.89119 46.0646 8.44255 45.7111 7.93088C45.3577 7.41179 45.1204 6.85563 44.9992 6.26239H42.6666V10.3669H39.8795V0.111233H42.6666V4.32695H44.9992C45.1204 3.70404 45.3577 3.12934 45.7111 2.60284C46.0646 2.06892 46.5089 1.60916 47.0441 1.22356C47.5793 0.837952 48.2003 0.537624 48.9072 0.322574C49.6242 0.107525 50.3866 0 51.1944 0ZM51.1944 8.54266C51.6286 8.54266 52.0578 8.46479 52.4819 8.30907C52.906 8.14593 53.2898 7.91605 53.6331 7.61943C53.9765 7.32281 54.2491 6.97428 54.4511 6.57384C54.6631 6.17341 54.7692 5.72848 54.7692 5.23905C54.7692 4.74963 54.6631 4.3047 54.4511 3.90426C54.2491 3.50382 53.9765 3.1553 53.6331 2.85868C53.2898 2.56206 52.906 2.33588 52.4819 2.18016C52.0578 2.01702 51.6286 1.93545 51.1944 1.93545C50.7602 1.93545 50.331 2.01702 49.9069 2.18016C49.4828 2.33588 49.0991 2.56206 48.7557 2.85868C48.4225 3.1553 48.1498 3.50753 47.9378 3.91538C47.7358 4.31582 47.6348 4.75704 47.6348 5.23905C47.6348 5.72848 47.7358 6.17341 47.9378 6.57384C48.1498 6.97428 48.4225 7.32281 48.7557 7.61943C49.0991 7.91605 49.4828 8.14593 49.9069 8.30907C50.331 8.46479 50.7602 8.54266 51.1944 8.54266Z" fill="#1C1C1C"/>
+      <path d="M65.6236 10.3669L61.8974 4.67177V10.3669H59.1103V0.111233H61.5945L66.5476 7.63055L71.5159 0.111233H74V10.3669H71.2129V4.67177L67.4867 10.3669H65.6236Z" fill="#1C1C1C"/>
+      <path d="M3.22421 18.2734H2.52191L0.526728 16.5303V18.2734H0V14.6571H0.526728V16.2555L2.42614 14.6571H3.1444L1.08538 16.3929L3.22421 18.2734Z" fill="#1C1C1C"/>
+      <path d="M10.4814 17.8177C10.077 18.1793 9.58221 18.3602 8.99695 18.3602C8.4117 18.3602 7.91424 18.1793 7.50456 17.8177C7.1002 17.4513 6.89802 17.0004 6.89802 16.4652C6.89802 15.93 7.1002 15.4816 7.50456 15.12C7.91424 14.7535 8.4117 14.5703 8.99695 14.5703C9.58221 14.5703 10.077 14.7535 10.4814 15.12C10.891 15.4816 11.0959 15.93 11.0959 16.4652C11.0959 17.0004 10.891 17.4513 10.4814 17.8177ZM7.87965 17.485C8.18292 17.7599 8.55535 17.8973 8.99695 17.8973C9.43855 17.8973 9.81099 17.7599 10.1143 17.485C10.4175 17.2054 10.5692 16.8654 10.5692 16.4652C10.5692 16.065 10.4175 15.7275 10.1143 15.4527C9.81099 15.173 9.43855 15.0332 8.99695 15.0332C8.55535 15.0332 8.18292 15.173 7.87965 15.4527C7.57639 15.7275 7.42475 16.065 7.42475 16.4652C7.42475 16.8654 7.57639 17.2054 7.87965 17.485Z" fill="#1C1C1C"/>
+      <path d="M18.3938 14.6571H18.9205V18.2734H18.3938V16.6967H16.0954V18.2734H15.5686V14.6571H16.0954V16.2338H18.3938V14.6571Z" fill="#1C1C1C"/>
+      <path d="M25.4852 18.3602C24.884 18.3602 24.3839 18.1793 23.9849 17.8177C23.5858 17.4513 23.3863 17.0004 23.3863 16.4652C23.3863 15.93 23.5858 15.4816 23.9849 15.12C24.3839 14.7535 24.884 14.5703 25.4852 14.5703C25.879 14.5703 26.2328 14.6571 26.5467 14.8307C26.8606 14.9994 27.0894 15.2285 27.233 15.5178L26.8021 15.742C26.6957 15.525 26.5227 15.3538 26.2833 15.2285C26.0492 15.0983 25.7832 15.0332 25.4852 15.0332C25.0436 15.0332 24.6712 15.173 24.3679 15.4527C24.0647 15.7275 23.913 16.065 23.913 16.4652C23.913 16.8654 24.0647 17.2054 24.3679 17.485C24.6712 17.7599 25.0436 17.8973 25.4852 17.8973C25.7832 17.8973 26.0492 17.8346 26.2833 17.7092C26.5174 17.579 26.701 17.4055 26.834 17.1885L27.2729 17.4199C27.108 17.7092 26.8659 17.9383 26.5467 18.107C26.2275 18.2758 25.8736 18.3602 25.4852 18.3602Z" fill="#1C1C1C"/>
+      <path d="M35.0132 14.6571H35.54V18.2734H35.0132V17.5646C34.6461 18.095 34.1088 18.3602 33.4011 18.3602C32.8318 18.3602 32.345 18.1769 31.9407 17.8105C31.5416 17.444 31.3421 16.9956 31.3421 16.4652C31.3421 15.9348 31.5416 15.4864 31.9407 15.12C32.345 14.7535 32.8318 14.5703 33.4011 14.5703C34.1088 14.5703 34.6461 14.8355 35.0132 15.3659V14.6571ZM32.3237 17.485C32.627 17.7599 32.9994 17.8973 33.441 17.8973C33.8826 17.8973 34.2551 17.7599 34.5583 17.485C34.8616 17.2054 35.0132 16.8654 35.0132 16.4652C35.0132 16.065 34.8616 15.7275 34.5583 15.4527C34.2551 15.173 33.8826 15.0332 33.441 15.0332C32.9994 15.0332 32.627 15.173 32.3237 15.4527C32.0205 15.7275 31.8688 16.065 31.8688 16.4652C31.8688 16.8654 32.0205 17.2054 32.3237 17.485Z" fill="#1C1C1C"/>
+      <path d="M43.5186 14.6571V18.2734H42.9919V15.12H41.1883V16.7328C41.1883 17.3355 41.0606 17.7502 40.8052 17.9768C40.5551 18.2034 40.2093 18.3023 39.7677 18.2734V17.8249C40.071 17.8539 40.2944 17.7888 40.4381 17.6297C40.587 17.4706 40.6615 17.1716 40.6615 16.7328V14.6571H43.5186Z" fill="#1C1C1C"/>
+      <path d="M51.0988 14.6571V15.12H49.6862V18.2734H49.1594V15.12H47.7468V14.6571H51.0988Z" fill="#1C1C1C"/>
+      <path d="M58.2369 14.6571H58.6839V18.2734H58.1571V15.4888L55.7789 18.2734H55.332V14.6571H55.8587V17.4416L58.2369 14.6571Z" fill="#1C1C1C"/>
+      <path d="M66.2142 14.6571H66.741V18.2734H66.2142V16.6967H63.9158V18.2734H63.3891V14.6571H63.9158V16.2338H66.2142V14.6571Z" fill="#1C1C1C"/>
+      <path d="M74 14.6571V15.12H71.9729V18.2734H71.4462V14.6571H74Z" fill="#1C1C1C"/>
+    </svg>
+  </div>
+
+  <div id="start-screen">
+    <h1>Тест корпоративной культуры</h1>
+    <div class="subtitle">
+      Узнайте, какой тип корпоративной культуры сформировался в&nbsp;вашей компании и&nbsp;как это влияет на&nbsp;результаты бизнеса.
+    </div>
+    <button onclick="startQuiz()">Пройти тест</button>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="progress" id="progress"></div>
+    <div class="question-card">
+      <div class="question-title" id="question"></div>
+      <div id="answers"></div>
+    </div>
+    <button id="nextBtn" onclick="next()">Далее</button>
+    <div id="errorMsg" class="error-message" style="display: none;">Выберите вариант ответа</div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-card">
+      <div class="result-title" id="resultTitle"></div>
+      <div id="description" class="plain-text"></div>
+      <div class="block-title">Сильные стороны:</div>
+      <div id="strengths" class="plain-text"></div>
+      <div class="block-title">Слабые стороны:</div>
+      <div id="risks" class="plain-text"></div>
+      <div class="block-title">Рекомендации от&nbsp;ВОЛЮМ консалтинг:</div>
+      <div id="reco" class="plain-text"></div>
+      <div class="test-credit">
+        Тест создан на&nbsp;основе матрицы типов корпоративной культуры<br>Роба Гоффи и&nbsp;Гарета Джонса
+      </div>
+      <div class="cta">
+        Команда ВОЛЮМ консалтинг поможет определить точки роста внутри компании и&nbsp;усилить вовлечённость сотрудников.
+        <br><br>
+        <a href="https://t.me/VOLUM_consulting" target="_blank" style="text-decoration:none;">
+          <button>Получить консультацию</button>
+        </a>
+      </div>
+
+      <!-- Кнопка розыгрыша -->
+      <div class="giveaway-trigger" id="giveawayTrigger">
+        <button onclick="openGiveaway()">Участвовать в розыгрыше</button>
+      </div>
+
+      <!-- Блок розыгрыша -->
+      <div class="giveaway" id="giveaway">
+        <div class="giveaway-card">
+          <h2>Розыгрыш призов от&nbsp;ВОЛЮМ</h2>
+
+          <div class="giveaway-terms">
+Раз в месяц мы разыгрываем приятные подарки среди тех, кто прошёл тест.
+Чтобы участвовать:
+• подпишитесь на&nbsp;наш Telegram-канал;
+• заполните контакты ниже;
+• поставьте галочку согласия на&nbsp;обработку персональных данных.
+          </div>
+
+          <form id="giveawayForm" onsubmit="submitGiveaway(event)">
+            <div class="field">
+              <label for="gv-fullname">ФИО *</label>
+              <input type="text" id="gv-fullname" name="fullname" placeholder="Иванова Мария Сергеевна" required>
+            </div>
+
+            <div class="field">
+              <label for="gv-email">Email *</label>
+              <input type="email" id="gv-email" name="email" placeholder="you@company.com" required>
+            </div>
+
+            <div class="field">
+              <label for="gv-phone">Телефон *</label>
+              <input type="tel" id="gv-phone" name="phone" placeholder="+7 900 000-00-00" required>
+            </div>
+
+            <div class="field">
+              <label for="gv-telegram">Ник в Telegram *</label>
+              <input type="text" id="gv-telegram" name="telegram" placeholder="@username" required>
+            </div>
+
+            <label class="consent">
+              <input type="checkbox" id="gv-consent" name="consent" required>
+              <span>
+                Я ознакомлен с&nbsp;<a href="https://www.volum.consulting/privacy-policy" target="_blank" rel="noopener">Политикой конфиденциальности</a>
+                и&nbsp;даю согласие на&nbsp;обработку персональных данных
+              </span>
+            </label>
+
+            <button type="submit" id="gv-submit">Отправить заявку</button>
+
+            <div class="manager-note">
+              По&nbsp;результатам розыгрыша с&nbsp;вами свяжется наш аккаунт-менеджер.
+            </div>
+          </form>
+
+          <div class="giveaway-success" id="giveawaySuccess">
+            <h3>Вы участвуете! 🎉</h3>
+            <p>Заявка принята. По&nbsp;результатам розыгрыша с&nbsp;вами свяжется наш аккаунт-менеджер.</p>
+          </div>
+
+          <div id="giveawayError" class="error-message" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==== НАСТРОЙКА ====
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzB8v7xI7-e2lfy6Fpdl5jHrM-I01z7S8lUiR1hGEtNmXhHGcOM4r6hxt8ZOILlT0Ux/exec';
+
+  // ==== Тест ====
+  const questions = [
+    { q: "Как принимаются решения в&nbsp;сложных ситуациях?", a: [["A","Организуем общее собрание, учитываем мнение каждого"],["B","Быстро: лидер решает, команда исполняет"],["C","Каждый сам принимает решение в&nbsp;своей зоне ответственности"],["D","Совещаемся с&nbsp;ключевыми участниками процесса и&nbsp;быстро переходим к&nbsp;внедрению"]] },
+    { q: "Как у&nbsp;вас принято отмечать успехи?", a: [["A","Корпоративные мероприятия, совместные выезды, поздравления в&nbsp;общем чате"],["B","Индивидуальные бонусы и&nbsp;признание лучших сотрудников"],["C","Почти никак — каждый сам знает свои KPI"],["D","Публичный разбор результатов и&nbsp;достижений команды"]] },
+    { q: "Что происходит при ошибке сотрудника?", a: [["A","Обсуждаем открыто и&nbsp;вместе ищем решение"],["B","Строгий разбор ситуации, выговор"],["C","Каждый сам разбирается со&nbsp;своими ошибками"],["D","Спокойный разбор без выноса на&nbsp;публичное обсуждение"]] },
+    { q: "Какие фразы чаще слышны в&nbsp;компании?", a: [["A","Мы одна команда"],["B","Результат любой ценой"],["C","Это не&nbsp;моя зона ответственности"],["D","Давайте распределим задачи"]] },
+    { q: "Что обсуждают в&nbsp;неформальной обстановке?", a: [["A","Работу и&nbsp;жизнь"],["B","Почти ничего, только рабочие вопросы"],["C","Рабочие кейсы, новости рынка, конкурентов"],["D","Планы на&nbsp;выходные, фильмы, личное"]] }
+  ];
+
+  let i = 0;
+  let score = { A: 0, B: 0, C: 0, D: 0 };
+  let selected = null;
+  let errorTimeout = null;
+
+  function startQuiz() {
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    render();
+    if (window.Telegram?.WebApp) Telegram.WebApp.expand();
+  }
+
+  function render() {
+    let q = questions[i];
+    document.getElementById("progress").innerText = `Вопрос ${i+1} из 5`;
+    document.getElementById("question").innerHTML = q.q;
+    let html = "";
+    q.a.forEach(x => { html += `<div class="answer" onclick="pick('${x[0]}', this)">${x[1]}</div>`; });
+    document.getElementById("answers").innerHTML = html;
+    selected = null;
+    hideError();
+  }
+
+  function pick(type, el) {
+    selected = type;
+    document.querySelectorAll(".answer").forEach(a => a.classList.remove("active"));
+    el.classList.add("active");
+    hideError();
+  }
+
+  function showError() {
+    const errorDiv = document.getElementById("errorMsg");
+    if (errorTimeout) clearTimeout(errorTimeout);
+    errorDiv.style.display = "block";
+    errorTimeout = setTimeout(() => { errorDiv.style.display = "none"; }, 2000);
+  }
+
+  function hideError() {
+    const errorDiv = document.getElementById("errorMsg");
+    if (errorTimeout) clearTimeout(errorTimeout);
+    errorDiv.style.display = "none";
+  }
+
+  function next() {
+    if (!selected) { showError(); return; }
+    hideError();
+    score[selected]++;
+    i++;
+    if (i < questions.length) { render(); } else { show(); }
+  }
+
+  function show() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    let type = Object.keys(score).reduce((a,b) => score[a] > score[b] ? a : b);
+    const resultsMap = {
+      A: { title: "Сетевая культура", description: "У&nbsp;вас ценят взаимоотношения, помощь, совместные праздники. Люди искренне переживают друг за&nbsp;друга, конфликты редки, а&nbsp;решения часто ищутся коллективно.", strengths: "- Низкая текучка, высокая лояльность\n- Комфортная атмосфера, люди не&nbsp;боятся высказываться\n- Быстрое неформальное распространение информации", risks: "- Решения могут приниматься слишком долго\n- Страдают сроки и&nbsp;бизнес-результат\n- Страх обидеть коллегу мешает жёстким, но&nbsp;нужным решениям", reco: "Попробуйте внедрить еженедельную планёрку с&nbsp;результатами работы и&nbsp;планами без обсуждения личных вопросов. Назначьте модератора на&nbsp;встречи — человека, который мягко возвращает к&nbsp;повестке и&nbsp;следит за&nbsp;таймингом." },
+      B: { title: "Наёмническая культура", description: "У&nbsp;вас ценят скорость, амбиции, деньги и&nbsp;конкуренцию. Ошибки не&nbsp;прощают, победителей награждают, слабых отсеивают.", strengths: "- Быстрые решения, высокая исполнительская дисциплина\n- Амбициозные цели достигаются\n- Прозрачная система поощрений", risks: "- Высокий риск эмоционального выгорания\n- Страх ошибки блокирует инициативу и&nbsp;инновации\n- Низкая лояльность: сотрудники уходят, если конкуренты предлагают больше", reco: "Пересмотрите систему признания: добавьте командный ритуал, например, обед с&nbsp;коллегами без обсуждения рабочих процессов.\nВведите встречу с&nbsp;руководителем один на&nbsp;один — безопасное пространство для&nbsp;разбора сложностей и&nbsp;неудач (без&nbsp;штрафов)." },
+      C: { title: "Фрагментированная культура", description: "У&nbsp;вас высокая автономия, минимальные встречи и&nbsp;общие ритуалы. Люди работают в&nbsp;своих задачах и&nbsp;редко пересекаются.", strengths: "- Нет длительных совещаний и&nbsp;политики согласований\n- Быстрые решения внутри отделов\n- Люди ценят свободу и&nbsp;невмешательство", risks: "- Сотрудники чувствуют себя одинокими, низкая вовлечённость\n- Отсутствие общих целей\n- Потеря синергии и&nbsp;кросс-функциональных проектов", reco: "Введите «дайджест результатов в&nbsp;конце недели» — короткий обзор того, что&nbsp;сделали разные отделы.\nДобавьте общий бонус за&nbsp;командный результат.\nЗапустите неформальный канал в&nbsp;Telegram (для&nbsp;мемов, вопросов и&nbsp;планирования совместных активностей)." },
+      D: { title: "Общинная культура", description: "У&nbsp;вас отличный баланс: и&nbsp;результат важен, и&nbsp;люди не&nbsp;забыты. Команда работает эффективно, но&nbsp;без выгорания.", strengths: "- Высокая продуктивность и&nbsp;вовлечённость\n- Низкая текучка + высокое качество работы\n- Решения принимаются быстро, но&nbsp;с&nbsp;учётом мнения ключевых игроков", risks: "- Такая культура часто держится на&nbsp;внутренней силе лидера\n- Трудно масштабировать при резком росте\n- Риск перейти в&nbsp;сетевую культуру или&nbsp;в&nbsp;наёмническую при смене коллектива или&nbsp;кризисе", reco: "При найме новых сотрудников обращайте внимание на&nbsp;совпадение ценностей и&nbsp;культурного кода.\nВведите культуру обратной связи после крупных проектов или раз в&nbsp;полгода, чтобы&nbsp;работать с&nbsp;состоянием команды.\nЗадокументируйте ваши ритуалы и&nbsp;принципы, чтобы корпоративная культура оставалась даже при отсутствии ключевых участников команды." }
+    };
+    const data = resultsMap[type];
+    document.getElementById("resultTitle").innerText = data.title;
+    document.getElementById("description").innerHTML = data.description;
+    document.getElementById("strengths").innerHTML = data.strengths;
+    document.getElementById("risks").innerHTML = data.risks;
+    document.getElementById("reco").innerHTML = data.reco;
+    if (window.Telegram?.WebApp) Telegram.WebApp.expand();
+  }
+
+  // ==== Розыгрыш ====
+  function openGiveaway() {
+    document.getElementById("giveawayTrigger").style.display = "none";
+    document.getElementById("giveaway").style.display = "block";
+    document.getElementById("giveaway").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function submitGiveaway(event) {
+    event.preventDefault();
+
+    const btn = document.getElementById("gv-submit");
+    const errBox = document.getElementById("giveawayError");
+    errBox.style.display = "none";
+
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith("ВСТАВЬТЕ")) {
+      errBox.innerText = "Приём заявок временно недоступен. Попробуйте позже.";
+      errBox.style.display = "block";
+      return;
+    }
+
+    const fullname = document.getElementById("gv-fullname").value.trim();
+    const email = document.getElementById("gv-email").value.trim();
+    const phone = document.getElementById("gv-phone").value.trim();
+    const telegram = document.getElementById("gv-telegram").value.trim();
+    const consent = document.getElementById("gv-consent").checked;
+
+    if (fullname.length < 2) {
+      errBox.innerText = "Укажите ФИО"; errBox.style.display = "block"; return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      errBox.innerText = "Проверьте email"; errBox.style.display = "block"; return;
+    }
+    if (phone.replace(/\D/g, "").length < 10) {
+      errBox.innerText = "Проверьте номер телефона"; errBox.style.display = "block"; return;
+    }
+    if (telegram.length < 2) {
+      errBox.innerText = "Укажите ник в Telegram"; errBox.style.display = "block"; return;
+    }
+    if (!consent) {
+      errBox.innerText = "Нужно согласие на обработку данных"; errBox.style.display = "block"; return;
+    }
+
+    const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || "";
+
+    const payload = {
+      fullname, email, phone, telegram, tg_id: tgId,
+      consent: true,
+      sent_at: new Date().toISOString()
+    };
+
+    btn.disabled = true;
+    btn.innerText = "Отправляем…";
+
+    try {
+      // no-cors: ответ не читаем, но данные доходят до Apps Script
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      document.getElementById("giveawayForm").style.display = "none";
+      document.getElementById("giveawaySuccess").style.display = "block";
+      document.getElementById("giveawaySuccess").scrollIntoView({ behavior: "smooth", block: "center" });
+
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        Telegram.WebApp.HapticFeedback.notificationOccurred("success");
+      }
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerText = "Отправить заявку";
+      errBox.innerText = "Не удалось отправить заявку. Проверьте интернет и попробуйте ещё раз.";
+      errBox.style.display = "block";
+    }
+  }
+
+  if (window.Telegram?.WebApp) {
+    Telegram.WebApp.expand();
+    Telegram.WebApp.enableClosingConfirmation();
+  }
+</script>
+
+</body>
+</html>
